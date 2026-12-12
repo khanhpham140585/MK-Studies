@@ -15,3 +15,4 @@ services:
       - ./src:/app/src
       - ./data/pdfs:/app/data/pdfs
       - ./data/agent.db:/app/data/agent.db
+      - ./docs/worksheet-catalog.json:/app/docs/worksheet-catalog.json:ro

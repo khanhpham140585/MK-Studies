@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f6f8">
+<title>ThinkGrow Kids | Thư viện học liệu</title>
+<style>
+:root {
+    color-scheme: light;
+    --ink: #1d2a3b;
+    --muted: #647386;
+    --line: #e1e6eb;
+    --surface: #fff;
+    --canvas: #f4f6f8;
+    --brand: #245fc2;
+    --brand-soft: #eaf1fb;
+    --focus: #174ea6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); font-family: "Segoe UI", Arial, sans-serif; }
+button, input { font: inherit; }
+a { color: inherit; }
+.topbar { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 24px; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 11px; min-width: 220px; text-decoration: none; }
+.brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; color: #fff; background: var(--brand); font-size: 18px; font-weight: 800; }
+.brand-name { font-size: 15px; font-weight: 750; letter-spacing: .01em; }
+.brand-caption { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
+.quick-links { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.quick-links a { flex: 0 0 auto; padding: 8px 10px; border-radius: 7px; color: #46576d; font-size: 13px; text-decoration: none; }
+.quick-links a:hover, .quick-links a:focus-visible { color: var(--brand); background: var(--brand-soft); outline: none; }
+.layout { display: grid; width: min(1440px, 100%); grid-template-columns: 276px minmax(0, 1fr); gap: 24px; margin: 0 auto; padding: 28px 32px 48px; }
+.sidebar { align-self: start; position: sticky; top: 20px; padding: 18px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; }
+.sidebar-title { margin: 0 8px 12px; color: #536378; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.category-list { display: grid; gap: 3px; }
+.category-button { display: grid; width: 100%; min-height: 42px; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 6px 9px; border: 0; border-radius: 7px; color: #34465b; background: transparent; cursor: pointer; text-align: left; }
+.category-button:hover { background: #f3f6fa; }
+.category-button[aria-current="true"] { color: #174b98; background: var(--brand-soft); font-weight: 700; }
+.category-icon { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 7px; color: var(--brand); background: #fff; border: 1px solid #e7edf4; font-size: 13px; font-weight: 750; }
+.category-button[aria-current="true"] .category-icon { color: #fff; background: var(--brand); border-color: var(--brand); }
+.category-name { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.category-count { min-width: 25px; padding: 3px 6px; border-radius: 10px; color: #637386; background: #f1f3f6; font-size: 11px; text-align: center; }
+.category-button[aria-current="true"] .category-count { color: #174b98; background: #dbe8fa; }
+.main-panel { min-width: 0; }
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 2px 0 21px; }
+.eyebrow { margin: 0 0 7px; color: var(--brand); font-size: 11px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.025em; }
+.heading-note { max-width: 400px; margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.total-count { flex: 0 0 auto; padding: 8px 11px; border: 1px solid var(--line); border-radius: 7px; color: #46576d; background: var(--surface); font-size: 12px; font-weight: 650; }
+.toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
+.search-wrap { position: relative; flex: 1; }
+.search-icon { position: absolute; top: 50%; left: 13px; color: #748399; transform: translateY(-50%); pointer-events: none; }
+.search-input { width: 100%; height: 42px; padding: 0 14px 0 39px; border: 1px solid #d8dee7; border-radius: 7px; color: var(--ink); background: var(--surface); outline: none; }
+.search-input:focus { border-color: #7598cb; box-shadow: 0 0 0 3px rgba(36, 95, 194, .12); }
+.sort-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.content-list { display: grid; gap: 9px; }
+.file-card { display: grid; min-height: 82px; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 9px; color: inherit; background: var(--surface); text-decoration: none; transition: border-color .15s ease, background .15s ease; }
+.file-card:hover { border-color: #9cb6db; background: #fbfdff; }
+.file-card:focus-visible, .category-button:focus-visible, .retry-button:focus-visible, .quick-links a:focus-visible { outline: 3px solid rgba(36, 95, 194, .4); outline-offset: 2px; }
+.pdf-mark { display: grid; width: 40px; height: 44px; place-items: center; border: 1px solid #f0d7d3; border-radius: 6px; color: #b43e37; background: #fff8f7; font-size: 10px; font-weight: 800; }
+.file-title { overflow: hidden; margin: 0; font-size: 14px; font-weight: 680; line-height: 1.4; text-overflow: ellipsis; }
+.file-meta { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-top: 5px; color: var(--muted); font-size: 11px; }
+.file-tag { color: #536a82; }
+.open-file { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid #d7e2f1; border-radius: 6px; color: #1c56a4; background: #f8fbff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.empty-state, .error-state, .loading-state { padding: 42px 20px; border: 1px dashed #cbd4df; border-radius: 9px; color: var(--muted); background: rgba(255,255,255,.7); text-align: center; }
+.empty-state strong, .error-state strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 15px; }
+.retry-button { margin-top: 12px; padding: 8px 12px; border: 1px solid #cad7e8; border-radius: 6px; color: var(--brand); background: #fff; cursor: pointer; font-weight: 650; }
+.skeleton-list { display: grid; gap: 9px; }
+.skeleton-row { height: 82px; border: 1px solid var(--line); border-radius: 9px; background: linear-gradient(90deg, #fff 25%, #eef1f5 50%, #fff 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media (max-width: 900px) {
+    .topbar { align-items: flex-start; flex-direction: column; gap: 8px; padding: 14px 20px 10px; }
+    .quick-links { width: 100%; }
+    .layout { grid-template-columns: 1fr; gap: 17px; padding: 18px 20px 36px; }
+    .sidebar { position: static; padding: 13px 10px; }
+    .category-list { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 3px; }
+    .category-button { width: auto; min-width: max-content; grid-template-columns: 27px auto auto; }
+    .sidebar-title { margin-bottom: 9px; }
+}
+@media (max-width: 560px) {
+    .topbar { padding-inline: 14px; }
+    .layout { padding: 14px 14px 30px; }
+    .page-heading { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+    .toolbar { align-items: stretch; flex-direction: column; gap: 7px; }
+    .sort-label { align-self: end; }
+    .file-card { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 11px; }
+    .pdf-mark { width: 34px; height: 40px; }
+    .open-file { grid-column: 2; justify-self: start; margin-top: -2px; }
+    .file-title { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/portal" aria-label="ThinkGrow Kids - Trang chủ">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span><span class="brand-name">ThinkGrow Kids</span><span class="brand-caption">Thư viện học liệu</span></span>
+    </a>
+    <nav class="quick-links" aria-label="Ứng dụng khác">
+        <a href="/base">Flashcard tổng hợp</a>
+        <a href="/flash-card">Flashcard</a>
+        <a href="/study-english">Tiếng Anh</a>
+        <a href="/study-japanese">Kanji</a>
+        <a href="/GuessGame">Ai biến mất?</a>
+        <a href="/Noitu">Nối chữ</a>
+        <a href="/shiritori">Shiritori</a>
+    </nav>
+</header>
+
+<main class="layout">
+    <aside class="sidebar" aria-label="Danh mục học liệu">
+        <p class="sidebar-title">Danh mục</p>
+        <nav id="categoryList" class="category-list" aria-label="Chọn category">
+            <div class="loading-state">Đang tải category…</div>
+        </nav>
+    </aside>
+
+    <section class="main-panel" aria-labelledby="categoryTitle">
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow">THINKGROW KIDS · PDF LIBRARY</p>
+                <h1 id="categoryTitle">Thư viện học liệu</h1>
+                <p id="categoryDescription" class="heading-note">Chọn category để xem các PDF trong danh mục.</p>
+            </div>
+            <div id="totalCount" class="total-count" aria-live="polite">Đang tải…</div>
+        </div>
+
+        <div class="toolbar">
+            <label class="search-wrap">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input id="searchInput" class="search-input" type="search" placeholder="Tìm theo tên tài liệu…" autocomplete="off" aria-label="Tìm tài liệu PDF">
+            </label>
+            <span class="sort-label">Chọn tài liệu để mở trình đọc và công cụ tương tác</span>
+        </div>
+
+        <div id="contentList" class="content-list" aria-live="polite" aria-busy="true">
+            <div class="skeleton-list" aria-hidden="true"><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+        </div>
+    </section>
+</main>
+
+<script>
+(() => {
+    const categoryList = document.getElementById("categoryList");
+    const contentList = document.getElementById("contentList");
+    const titleNode = document.getElementById("categoryTitle");
+    const descriptionNode = document.getElementById("categoryDescription");
+    const totalCountNode = document.getElementById("totalCount");
+    const searchInput = document.getElementById("searchInput");
+
+    const categoryPresentation = {
+        MAZE: { label: "Mê cung & tìm đường", icon: "↗" },
+        VISUAL_SEARCH: { label: "Tìm kiếm & quan sát", icon: "◉" },
+        MATCHING: { label: "Nối hình & ghép cặp", icon: "⇄" },
+        SHADOW_MATCHING: { label: "Nhận diện hình bóng", icon: "◐" },
+        LOGIC_IQ: { label: "Tư duy & IQ", icon: "◇" },
+        MEMORY: { label: "Trí nhớ", icon: "▣" },
+        NUMERACY: { label: "Làm quen số & toán", icon: "123" },
+        NUMBER_SEQUENCE: { label: "Trình tự số & so sánh", icon: "↕" },
+        NUMBER_BONDS: { label: "Tách gộp số", icon: "+" },
+        PATTERN: { label: "Quy luật", icon: "▦" },
+        LANGUAGE_ENGLISH: { label: "Tiếng Anh", icon: "Aa" },
+        MIXED_WORKSHEETS: { label: "Tài liệu tổng hợp", icon: "▤" }
+    };
+
+    const subcategoryLabels = {
+        ACTION_SEARCH: "Tìm kiếm hành động", ADDITION: "Phép cộng",
+        ADVANCED_MAZE: "Mê cung nâng cao", ANIMAL_MATCHING: "Ghép động vật",
+        ANIMAL_VOCABULARY: "Từ vựng động vật", AUDIO_VIDEO_LEARNING: "Audio / video",
+        COLOR_LOGIC: "Tư duy màu sắc", COLOR_SEARCH: "Tìm màu tương ứng",
+        COUNTDOWN: "Đếm ngược", COUNTING: "Đếm số lượng", EASY_MAZE: "Mê cung dễ",
+        ENGLISH_LEARNING: "Học tiếng Anh", GEOMETRY_REASONING: "Tư duy hình học",
+        HIDDEN_OBJECT: "Tìm hình ẩn", I_SPY_COUNTING: "Tìm kiếm và đếm",
+        INSECT_MATCHING: "Ghép côn trùng", LETTER_MAZE: "Mê cung chữ",
+        LOGIC_IQ: "Tư duy logic", LOGIC_MATCHING: "Nối tư duy logic",
+        MAZE_GENERAL: "Mê cung", MEDIUM_MAZE: "Mê cung trung bình",
+        MEMORY_MATCHING: "Ghép cặp ghi nhớ", MULTI_ACTIVITY_BOOK: "Sách nhiều hoạt động",
+        NUMBER_DECOMPOSITION: "Tách gộp số", NUMBER_FLASHCARD: "Flashcard số",
+        NUMBER_LEARNING: "Làm quen số", NUMBER_MAZE: "Mê cung số",
+        NUMBER_SEQUENCE: "Trình tự số", NUMBER_TRACING_COLORING: "Tô và viết số",
+        OBJECT_TO_SILHOUETTE: "Ghép hình bóng", PICTURE_MATCHING: "Nối hình tương ứng",
+        QUANTITY_COMPARISON: "So sánh số lượng", READING: "Đọc hiểu",
+        SPATIAL_REASONING: "Tư duy không gian", SPOT_DIFFERENCE: "Tìm điểm khác biệt",
+        STORY_ASSOCIATION: "Liên kết câu chuyện", VISUAL_MEMORY: "Trí nhớ hình ảnh",
+        VISUAL_PATTERN: "Quy luật hình ảnh", WEATHER_VOCABULARY: "Từ vựng thời tiết"
+    };
+
+    let categories = [];
+    let files = [];
+    let activeCategory = "ALL";
+
+    function getCategoryLabel(category) {
+        return categoryPresentation[category.code]?.label || category.label || category.code;
+    }
+
+    function addCategoryButton({ code, label, count, icon }) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "category-button";
+        button.dataset.category = code;
+        button.setAttribute("aria-current", String(activeCategory === code));
+
+        const iconNode = document.createElement("span");
+        iconNode.className = "category-icon";
+        iconNode.setAttribute("aria-hidden", "true");
+        iconNode.textContent = icon;
+
+        const labelNode = document.createElement("span");
+        labelNode.className = "category-name";
+        labelNode.textContent = label;
+
+        const countNode = document.createElement("span");
+        countNode.className = "category-count";
+        countNode.textContent = String(count);
+        countNode.setAttribute("aria-label", `${count} PDF`);
+
+        button.append(iconNode, labelNode, countNode);
+        button.addEventListener("click", () => {
+            activeCategory = code;
+            renderCategories();
+            renderFiles();
+        });
+        categoryList.appendChild(button);
+    }
+
+    function renderCategories() {
+        categoryList.replaceChildren();
+        addCategoryButton({ code: "ALL", label: "Tất cả tài liệu", count: files.length, icon: "PDF" });
+        categories.forEach(category => {
+            const presentation = categoryPresentation[category.code] || {};
+            addCategoryButton({
+                code: category.code,
+                label: getCategoryLabel(category),
+                count: category.pdfCount,
+                icon: presentation.icon || "•"
+            });
+        });
+    }
+
+    function formatSubcategory(code) {
+        if (!code || code === "UNCLASSIFIED") return "Chưa phân loại";
+        return subcategoryLabels[code] || code.replace(/_/g, " ").toLowerCase();
+    }
+
+    function fileHref(file) {
+        return `/readPDF?file=${encodeURIComponent(file.pdfPath)}`;
+    }
+
+    function renderEmpty(title, detail) {
+        const state = document.createElement("div");
+        state.className = "empty-state";
+        const heading = document.createElement("strong");
+        heading.textContent = title;
+        const message = document.createElement("span");
+        message.textContent = detail;
+        state.append(heading, message);
+        contentList.replaceChildren(state);
+    }
+
+    function renderFiles() {
+        const selected = categories.find(category => category.code === activeCategory);
+        const categoryLabel = activeCategory === "ALL" ? "Tất cả tài liệu" : getCategoryLabel(selected || { code: activeCategory });
+        const query = searchInput.value.trim().toLocaleLowerCase("vi");
+        const visibleFiles = files.filter(file => {
+            const categoryMatches = activeCategory === "ALL" || file.category === activeCategory;
+            const text = `${file.title} ${file.filename} ${file.folder} ${file.subcategory}`.toLocaleLowerCase("vi");
+            return categoryMatches && (!query || text.includes(query));
+        });
+
+        titleNode.textContent = categoryLabel;
+        descriptionNode.textContent = activeCategory === "ALL"
+            ? "Chọn một category bên trái để lọc học liệu, hoặc tìm trong toàn bộ PDF."
+            : `${selected?.pdfCount || 0} tài liệu PDF trong category này. Chọn tài liệu để mở readPDF và tiếp tục tương tác.`;
+        totalCountNode.textContent = `${visibleFiles.length} PDF`;
+        contentList.setAttribute("aria-busy", "false");
+
+        if (!visibleFiles.length) {
+            renderEmpty(query ? "Không tìm thấy tài liệu" : "Category này chưa có PDF", query ? "Thử từ khóa khác hoặc xóa nội dung tìm kiếm." : "Chọn category khác để xem tài liệu có thể mở trong readPDF.");
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        visibleFiles.forEach(file => {
+            const link = document.createElement("a");
+            link.className = "file-card";
+            link.href = fileHref(file);
+            link.setAttribute("aria-label", `Mở ${file.title} trong readPDF`);
+
+            const pdfMark = document.createElement("span");
+            pdfMark.className = "pdf-mark";
+            pdfMark.textContent = "PDF";
+            pdfMark.setAttribute("aria-hidden", "true");
+
+            const details = document.createElement("span");
+            details.className = "file-details";
+            const fileTitle = document.createElement("span");
+            fileTitle.className = "file-title";
+            fileTitle.textContent = file.title;
+            const meta = document.createElement("span");
+            meta.className = "file-meta";
+            const subcategory = document.createElement("span");
+            subcategory.className = "file-tag";
+            subcategory.textContent = formatSubcategory(file.subcategory);
+            const folder = document.createElement("span");
+            folder.textContent = file.folder === "." ? "Thư mục gốc" : file.folder;
+            meta.append(subcategory, folder);
+            details.append(fileTitle, meta);
+
+            const open = document.createElement("span");
+            open.className = "open-file";
+            open.append(document.createTextNode("Mở trong readPDF "));
+            const arrow = document.createElement("span");
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "→";
+            open.appendChild(arrow);
+            link.append(pdfMark, details, open);
+            fragment.appendChild(link);
+        });
+        contentList.replaceChildren(fragment);
+    }
+
+    async function loadCatalog() {
+        categoryList.replaceChildren();
+        const loading = document.createElement("div");
+        loading.className = "loading-state";
+        loading.setAttribute("role", "status");
+        loading.textContent = "Đang tải danh mục học liệu…";
+        categoryList.appendChild(loading);
+
+        try {
+            const response = await fetch("/api/worksheet-catalog");
+            if (!response.ok) throw new Error("catalog request failed");
+            const catalog = await response.json();
+            categories = Array.isArray(catalog.categories) ? catalog.categories : [];
+            files = Array.isArray(catalog.files) ? catalog.files : [];
+
+            if (!files.length) throw new Error("catalog contains no readable PDFs");
+            renderCategories();
+            renderFiles();
+        } catch (error) {
+            console.error("Unable to load worksheet catalog:", error);
+            categoryList.replaceChildren();
+            contentList.setAttribute("aria-busy", "false");
+            const state = document.createElement("div");
+            state.className = "error-state";
+            const heading = document.createElement("strong");
+            heading.textContent = "Chưa tải được danh mục";
+            const message = document.createElement("span");
+            message.textContent = "Kiểm tra kết nối rồi thử tải lại.";
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "retry-button";
+            retry.textContent = "Tải lại";
+            retry.addEventListener("click", loadCatalog);
+            state.append(heading, message, retry);
+            contentList.replaceChildren(state);
+            titleNode.textContent = "Thư viện học liệu";
+            descriptionNode.textContent = "Danh sách PDF được lấy từ worksheet catalog.";
+            totalCountNode.textContent = "";
+        }
+    }
+
+    searchInput.addEventListener("input", renderFiles);
+    loadCatalog();
+})();
+</script>
+</body>
+</html>

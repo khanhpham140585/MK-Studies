@@ -275,10 +275,10 @@ input[type="range"]{
 
     left: 0;
     top: 0;
-
-    width: 260px;
-    height: 100vh;
-
+    background: transparent!important;
+    width: 100px;
+    height: 60px;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
 
@@ -290,7 +290,7 @@ input[type="range"]{
 
     border-right: 1px solid #ddd;
 
-    overflow-y: auto;
+    /* overflow-y: auto; */
 
     z-index: 1000;
 
@@ -794,7 +794,7 @@ body.right-collapsed .toggle-tab-right {
 
 <div class="toolbar-left">
     <div class="toolbar-header">
-        <span class="toolbar-title"><i data-lucide="library" class="tree-icon"></i> Học liệu</span>
+        <span class="toolbar-title"></span>
         <button id="closeLeftBtn" class="icon-btn-sm" title="Thu gọn thanh trái (Phím [)"><i data-lucide="panel-left-close"></i></button>
     </div>
      <input style="visibility: hidden;" type="file"
@@ -802,7 +802,7 @@ body.right-collapsed .toggle-tab-right {
            accept=".pdf">
     <select id="pdfSelect"></select>
 
-   <div id="pdfTree"></div>
+   <!-- <div id="pdfTree"></div> -->
 
     <button id="zoomOutBtn" title="Thu nhỏ"><i data-lucide="zoom-out"></i></button>
     <div id="zoomValue" style="text-align: center;">
@@ -814,7 +814,7 @@ body.right-collapsed .toggle-tab-right {
 <br/>
 
     
-
+<!-- 
 <div class="color-palette">
 
     <div class="color-item active"
@@ -859,7 +859,7 @@ body.right-collapsed .toggle-tab-right {
      data-color="#cccccc"
      style="background:#cccccc">
 </div>
-</div>
+</div> -->
 <input type="range"
         id="sizePicker"
         min="1"
@@ -1280,6 +1280,8 @@ async function loadPdfTree() {
 
 async function openPdfUrl(url){
 
+    clearAllDrawings();
+
     pdfDoc =
         await pdfjsLib
         .getDocument(url)
@@ -1342,8 +1344,37 @@ async(e)=>{
     );
 });
 
-loadPdfList();
+const requestedPdfPath = (() => {
+    const requested = new URLSearchParams(window.location.search).get("file");
+    if (!requested) return null;
+
+    const segments = requested.replace(/\\/g, "/").split("/");
+    if (
+        segments.some(segment => !segment || segment === "." || segment === "..") ||
+        !segments[segments.length - 1].toLowerCase().endsWith(".pdf")
+    ) {
+        return null;
+    }
+
+    return segments.join("/");
+})();
+
+loadPdfList().then(() => {
+    if (requestedPdfPath) {
+        document.getElementById("pdfSelect").value = requestedPdfPath;
+    }
+});
 loadPdfTree();
+
+if (requestedPdfPath) {
+    const encodedPdfPath = requestedPdfPath
+        .split("/")
+        .map(segment => encodeURIComponent(segment))
+        .join("/");
+    openPdfUrl("/pdfs/" + encodedPdfPath).catch(error => {
+        console.error("Could not open requested PDF:", error);
+    });
+}
 
 
 
@@ -1730,6 +1761,8 @@ async(e)=>{
     const buffer =
     await file.arrayBuffer();
 
+    clearAllDrawings();
+
     pdfDoc =
     await pdfjsLib
     .getDocument({
@@ -1751,6 +1784,7 @@ prevBtn.onclick = ()=>{
         currentPage<=1
     ) return;
 
+    clearAllDrawings();
     currentPage--;
     resetShapeCounter();
     renderPage(currentPage);
@@ -1763,6 +1797,7 @@ nextBtn.onclick = ()=>{
         currentPage>=pdfDoc.numPages
     ) return;
 
+    clearAllDrawings();
     currentPage++;
     resetShapeCounter();
     renderPage(currentPage);
@@ -2023,6 +2058,16 @@ function clearCurrentCanvas() {
     resetShapeCounter();
 }
 
+function clearAllDrawings() {
+    Object.keys(drawings).forEach(page => delete drawings[page]);
+    Object.keys(pageHistory).forEach(page => delete pageHistory[page]);
+    Object.keys(pageRedo).forEach(page => delete pageRedo[page]);
+    drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    lineStartPos = null;
+    canvasSnapshot = null;
+    drawing = false;
+}
+
 function getPos(e){
 
     const rect =
@@ -2266,7 +2311,9 @@ function toggleRightToolbar() {
 
 function initToolbarToggles() {
     const leftCollapsed = localStorage.getItem("readpdf_left_collapsed") === "true";
-    const rightCollapsed = localStorage.getItem("readpdf_right_collapsed") === "true";
+    // Keep the drawing toolbar tucked away on first visit; users can reopen it
+    // with the edge tab and their explicit choice is remembered afterwards.
+    const rightCollapsed = localStorage.getItem("readpdf_right_collapsed") !== "false";
     
     // Tự động thu gọn thanh trái nếu màn hình nhỏ (iPad portrait / mobile)
     const autoCollapseMobile = window.innerWidth < 768;
@@ -2315,5 +2362,6 @@ if (window.lucide) {
 
 </script>
 
+    <script src="/js/portal-nav.js"></script>
 </body>
 </html>

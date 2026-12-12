@@ -9,6 +9,7 @@ RUN npm install
 # Copy source code và dữ liệu ứng dụng
 COPY src ./src
 COPY data ./data
+COPY docs/worksheet-catalog.json ./docs/worksheet-catalog.json
 
 # Đảm bảo mount point data/pdfs sạch và sẵn sàng nhận volume từ host
 RUN rm -rf ./data/pdfs && mkdir -p ./data/pdfs

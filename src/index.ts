@@ -23,6 +23,14 @@ createServer(app, agent);
 app.use('/data', express.static(path.join(rootDir, 'data')));
 app.use('/js', express.static(path.join(rootDir, 'src', 'js')));
 app.get('/', (_req, res) => {
+  res.sendFile(path.join(rootDir, 'src', 'portal.html'));
+});
+
+app.get('/portal', (_req, res) => {
+  res.sendFile(path.join(rootDir, 'src', 'portal.html'));
+});
+
+app.get(['/base', '/worksheet'], (_req, res) => {
   res.sendFile(path.join(rootDir, 'src', 'base.html'));
 });
 
@@ -267,6 +275,64 @@ app.get("/api/pdfs", (req, res) => {
                     : String(err)
         });
     }
+});
+
+app.get('/api/worksheet-catalog', (_req, res) => {
+  try {
+    const catalogPath = path.join(rootDir, 'docs', 'worksheet-catalog.json');
+    const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf-8'));
+    const pdfRoot = path.resolve(rootDir, 'data', 'pdfs');
+
+    const files = (catalog.files || []).flatMap((entry: any) => {
+      const sourcePath = String(entry.source?.path || '').replace(/\\/g, '/');
+      if (!sourcePath.toLowerCase().startsWith('data/pdfs/')) return [];
+
+      const absolutePath = path.resolve(rootDir, sourcePath);
+      const relativePath = path.relative(pdfRoot, absolutePath);
+      if (
+        relativePath.startsWith('..') ||
+        path.isAbsolute(relativePath) ||
+        path.extname(absolutePath).toLowerCase() !== '.pdf'
+      ) return [];
+
+      try {
+        if (!fs.statSync(absolutePath).isFile()) return [];
+      } catch {
+        return [];
+      }
+
+      const filename = path.basename(absolutePath);
+      const catalogTitle = String(entry.title || '').trim();
+      const title = catalogTitle && !/^\d+$/.test(catalogTitle)
+        ? catalogTitle
+        : filename.replace(/\.pdf$/i, '');
+
+      return [{
+        id: entry.id,
+        title,
+        filename,
+        pdfPath: relativePath.split(path.sep).join('/'),
+        folder: path.dirname(relativePath).split(path.sep).join('/'),
+        category: entry.category || 'UNCLASSIFIED',
+        subcategory: entry.subcategory || 'UNCLASSIFIED',
+        engines: entry.interaction?.engines || []
+      }];
+    });
+
+    const definitions = Array.isArray(catalog.categories) ? catalog.categories : [];
+    const categories = definitions
+      .map((definition: any) => ({
+        code: definition.code,
+        label: definition.label || definition.code,
+        pdfCount: files.filter((file: any) => file.category === definition.code).length
+      }))
+      .filter((category: any) => category.pdfCount > 0);
+
+    res.json({ categories, files });
+  } catch (error) {
+    console.error('Failed to load worksheet catalog:', error);
+    res.status(500).json({ error: 'Không thể tải danh mục học liệu.' });
+  }
 });
 
 
