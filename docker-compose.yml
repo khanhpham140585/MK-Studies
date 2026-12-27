@@ -14,4 +14,4 @@ services:
     volumes:
       # Chỉ mount thư mục data (pdfs, agent.db, json tĩnh...).
       # KHÔNG mount ./src vì sẽ che mất source đã COPY trong image (nhất là trên Coolify).
-      - ./data:/app/data
+      - /data/coolify/applications/7fxjnhumkas2zffbbccayadi/data:/app/data
