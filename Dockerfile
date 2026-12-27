@@ -8,11 +8,10 @@ RUN npm install
 
 # Copy source code và dữ liệu ứng dụng
 COPY src ./src
-# COPY data ./data
-# COPY docs/worksheet-catalog.json ./docs/worksheet-catalog.json
-
-# # Đảm bảo mount point data/pdfs sạch và sẵn sàng nhận volume từ host
-# RUN rm -rf ./data/pdfs && mkdir -p ./data/pdfs
+COPY docs/worksheet-catalog.json ./docs/worksheet-catalog.json
+# data/ không COPY vào image vì không nằm trong git (và pdfs rất nặng);
+# dữ liệu được mount từ host vào /app/data. Tạo sẵn thư mục để app vẫn chạy nếu không mount.
+RUN mkdir -p ./data/pdfs
 
 ENV PORT=3001
 ENV NODE_ENV=production
