@@ -12,7 +12,6 @@ services:
       - NODE_ENV=production
       - SQLITE_DB_PATH=/app/data/agent.db
     volumes:
-      - ./src:/app/src
-      - ./data/pdfs:/app/data/pdfs
-      - ./data/agent.db:/app/data/agent.db
-      - ./docs/worksheet-catalog.json:/app/docs/worksheet-catalog.json:ro
+      # Chỉ mount thư mục data (pdfs, agent.db, json tĩnh...).
+      # KHÔNG mount ./src vì sẽ che mất source đã COPY trong image (nhất là trên Coolify).
+      - ./data:/app/data
