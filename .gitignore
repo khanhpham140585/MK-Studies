@@ -69,7 +69,7 @@ test-results/
 # MinIO local data (if running outside Docker)
 .minio/
 
-data/
+data/*
 
 .codegraph/
 
